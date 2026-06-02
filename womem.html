@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OnRoad Breakdown Help</title>
+<style>
+    body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+    text-align: center;
+    color: white;
+}
+
+.container {
+    margin-top: 40px;
+    padding: 20px;
+}
+
+input {
+    width: 85%;
+    padding: 12px;
+    margin: 10px;
+    border-radius: 8px;
+    border: none;
+    font-size: 16px;
+}
+
+button {
+    width: 90%;
+    padding: 14px;
+    margin: 10px;
+    border-radius: 8px;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.save-btn {
+    background: #222;
+    color: white;
+}
+
+.sos-btn {
+    background: red;
+    color: white;
+    font-weight: bold;
+}
+
+.call-btn {
+    background: green;
+    color: white;
+}
+
+.map-btn {
+    background: orange;
+    color: white;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🚗 OnRoad Breakdown Help</h1>
+
+    <input type="text" id="contact1" placeholder="Mechanic Contact">
+    <input type="text" id="contact2" placeholder="Family Contact">
+
+    <button onclick="saveContacts()" class="save-btn">Save Contacts</button>
+
+    <button onclick="sendSOS()" class="sos-btn">🚨 SEND BREAKDOWN ALERT</button>
+
+    <button onclick="callMechanic()" class="call-btn">📞 Call Mechanic</button>
+
+    <button onclick="openGarageMap()" class="map-btn">🗺 Find Nearby Garage</button>
+
+    <p id="status"></p>
+</div>
+
+<script>
+function saveContacts() {
+    const contact1 = document.getElementById("contact1").value;
+    const contact2 = document.getElementById("contact2").value;
+
+    localStorage.setItem("mechanic", contact1);
+    localStorage.setItem("family", contact2);
+
+    document.getElementById("status").innerText = "Contacts Saved!";
+}
+
+function sendSOS() {
+    const mechanic = localStorage.getItem("mechanic");
+    const family = localStorage.getItem("family");
+
+    if (!mechanic && !family) {
+        alert("Please save contacts first!");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(function(position) {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+
+        const message = "🚗 Vehicle Breakdown! Need help. My Location: https://maps.google.com/?q=" + lat + "," + lng;
+
+        sendSMS(mechanic, message);
+        sendSMS(family, message);
+
+        document.getElementById("status").innerText = "Breakdown Alert Sent!";
+    }, function(error) {
+        alert("Location access failed!");
+    });
+}
+
+function sendSMS(number, message) {
+    if (!number) return;
+
+    SMS.sendSMS(number, message, function(){
+        console.log("SMS sent successfully");
+    }, function(e){
+        console.log("Failed: " + e);
+    });
+}
+
+function callMechanic() {
+    const mechanic = localStorage.getItem("mechanic");
+    if (!mechanic) {
+        alert("No mechanic number saved!");
+        return;
+    }
+
+    window.open("tel:" + mechanic);
+}
+
+function openGarageMap() {
+    navigator.geolocation.getCurrentPosition(function(position) {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+
+        const mapUrl = "https://www.google.com/maps/search/garage/@"
+            + lat + "," + lng + ",15z";
+
+        window.open(mapUrl, "_system");
+    }, function(error) {
+        alert("Location access failed!");
+    });
+}
+</script>
+
+
+</body>
+</html>
